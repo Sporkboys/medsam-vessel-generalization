@@ -1,0 +1,11 @@
+% made by scripts/make_tables.py
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Clean & Level 1 & Level 2 & Level 3 & Level 4 & Found at level 4 (\%) \\
+\midrule
+MedSAM, frozen & 0.794 & 0.778 & 0.704 & 0.525 & 0.196 & 12.0 \\
+MedSAM, LoRA & 0.816 & 0.803 & 0.772 & 0.697 & 0.492 & 32.1 \\
+U-Net (image + map) & 0.804 & 0.796 & 0.758 & 0.663 & 0.406 & 25.2 \\
+U-Net (image only) & 0.813 & 0.808 & 0.778 & 0.708 & 0.510 & 34.0 \\
+\bottomrule
+\end{tabular}
