@@ -1,0 +1,378 @@
+% Compile with:  latexmk -pdf main.tex      (or upload this folder to Overleaf)
+% Tables come from scripts/make_tables.py and charts from scripts/make_figures.py.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{microtype,graphicx,booktabs,tabularx,amsmath,xcolor,enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\graphicspath{{figures/}}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcommand{\chase}{CHASE\_DB1}
+
+\title{Frozen or Adapted? MedSAM and a Small U-Net for Retinal Vessel Segmentation on Unseen Datasets}
+
+\author{
+  Thanadon Piboonthummasak \\
+  \small Sirindhorn International Institute of Technology (SIIT), Thammasat University \\
+  \small Pathum Thani, 12120, Thailand \\
+  \small \texttt{thanadon.piboon@gmail.com}
+}
+
+\date{}  % arXiv prints the submission date itself
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Medical foundation models such as MedSAM are often adapted to retinal vessels, but it is unclear when they beat a small convolutional network. We trained MedSAM with a frozen encoder, MedSAM with low-rank (LoRA) encoder updates, and a 4.4-million-parameter U-Net on one dataset (FIVES), with 32,000 image tiles and three seeds each. We tested them without adaptation on DRIVE, STARE, \chase{} and HRF. The two main comparisons and all settings were fixed before HRF was opened. On HRF (45 images), LoRA MedSAM had a higher clDice than the U-Net that received the image and a vesselness map (difference 0.039, 95\% CI 0.035 to 0.042). Frozen MedSAM was slightly higher in clDice than this U-Net (0.005, 0.003 to 0.008), but lower in Dice. We then found that resizing had broken the HRF labels. Scoring against the full-size labels gave the same conclusions. An image-only U-Net was stronger than the U-Net with the map. It came within 0.003 clDice of LoRA MedSAM on average over the other three external datasets, but was 0.030 lower on HRF, and it was about 35 times faster. We also report what did not work: test-time adaptation with topology losses, prompting MedSAM again at gaps, and gap repair based on persistent homology added little once a simple clean-up or a better model was used. The results suggest that adapting the encoder, more than using a foundation model as such, decides whether MedSAM is worth its cost for this task.
+\end{abstract}
+
+\section{Introduction}
+Retinal vessels are thin, branching and connected. A segmentation can reach a high Dice score and still miss thin vessels or break the vessel tree. A useful model must avoid both errors, also on images from cameras that it has not seen. Foundation models such as MedSAM~\citep{ma2024medsam} are attractive for this task because they were trained on large collections of medical images. They are also large, so they can be used in different ways: the image encoder can stay frozen, or it can be adapted with a few trainable weights, as in LoRA~\citep{hu2021lora}. The simple alternative is to train a small U-Net~\citep{ronneberger2015unet} from scratch.
+
+It is not clear which choice is best on unseen datasets. Fontaneli and Comin~\citep{fontaneli2026thin} found that fine-tuned MedSAM and convolutional networks recalled thin vessels similarly well, but they trained and tested within each dataset. SAM2LoRA~\citep{mandal2025sam2lora} adapted SAM2 with LoRA across 11 fundus datasets, and TAPDecoderFT~\citep{huang2026tapdecoder} studied transfer between retinal datasets with low-rank updates and topology-aware training. Topology-based losses and scores are also widely used to keep vessels connected~\citep{shit2021cldice,clough2022topological,hu2019topology,stucki2022betti}, but broken labels and poor evaluation choices can change which method appears best~\citep{berger2024pitfalls}.
+
+In this study, we compare frozen MedSAM, LoRA MedSAM and a small U-Net with the same amount of training. Every model sees the same number of tiles from one dataset, and is then tested without adaptation on four others, one of which was kept closed until the end. We also test the models on degraded images, and ask whether topology-based methods add anything after a simple clean-up. Adapting the encoder made MedSAM the best model on the final test, whereas an image-only U-Net came close on the other datasets at a much lower cost. The topology-based methods added little. Section~\ref{sec:path} summarises how the project developed, and Appendix~\ref{app:earlier} reports every earlier experiment, including those that did not work.
+
+\section{How the project developed}\label{sec:path}
+Table~\ref{tab:path} lists every experiment in the order in which we ran it. Each step was chosen after we saw the results of the step before it, always on DRIVE, STARE and \chase{}. HRF was kept until the last experiment.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Everything we tried, in order. ``Connected'' is the share of the labelled vessel tree that lies in one predicted piece.}\label{tab:path}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+ & Question & What we found & What we did next \\
+\midrule
+1 & Does adapting MedSAM to each test image with topology losses help? & clDice changed by 0.0004 (95\% CI $-$0.0007 to 0.0015) against no adaptation. Deleting small pieces reduced the Betti-0 error far more. & Dropped adaptation. Trained a stronger base model. \\\addlinespace
+2 & Can persistent homology find gaps, and can MedSAM repair them when it is prompted there? & Fewer pieces, but almost no change in Dice or clDice. Methods accepted different numbers of links, so the comparison was not fair. & Ranked the same gaps with every method. \\\addlinespace
+3 & Does asking MedSAM again help to choose the right gaps? & No benefit was shown over simple image evidence (average precision $-$0.002, $-$0.023 to 0.020). & Dropped re-prompting. Kept the simple repair. \\\addlinespace
+4 & Does the repair help any model? & Connected rose by 7.4 points for frozen MedSAM, but only by 1.0 for a U-Net. The U-Net was better before repair. & Tested worse images, and gave both models equal training. \\\addlinespace
+5 & Does repair matter more when images are poor? & No. Two of three conditions fixed in advance failed. Vessels were missed, not broken. & Stopped the work on repair. \\\addlinespace
+6 & Is MedSAM better when its encoder is adapted? & Yes. LoRA MedSAM was best on HRF. This reversed our earlier conclusion that the U-Net was better. & Main results of this paper. \\\addlinespace
+7 & Did resizing the labels change the result? & It broke the HRF labels, but the conclusions stayed the same with full-size labels. & Both evaluations are reported. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Methods}\label{sec:methods}
+\subsection{Data}
+All models were trained on FIVES only (Table~\ref{tab:data}). No image from the other datasets was used for training or for choosing a threshold. FIVES has 600 training and 200 test images. We drew 400 images at random from its training part and 80 from its test part, with a fixed random seed. The 80 images were then divided at random into 60 and 20. We used a subset to limit the preparation and training time.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Datasets.}\label{tab:data}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Dataset & Images & Use \\
+\midrule
+FIVES~\citep{jin2022fives}, training part & 400 & Training \\
+FIVES, test part & 60 & Choosing clean-up and repair settings \\
+FIVES, test part & 20 & Same-source test \\
+DRIVE~\citep{staal2004drive}, images with a public manual label & 20 & External test, seen during development \\
+STARE~\citep{hoover2000stare}, first annotator & 20 & External test, seen during development \\
+\chase{}~\citep{fraz2012chase}, one label set & 28 & External test, seen during development \\
+HRF~\citep{budai2013hrf} & 45 & Final test, opened once \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each image was cropped to the retina, padded to a square and resized to $768\times768$ pixels. Labels were resized with area averaging and a threshold of 0.4. Section~\ref{sec:fullsize} describes a second evaluation with labels that were not resized. DRIVE was downloaded from a copy on Kaggle, and \chase{} from a copy on Dataset Ninja. That copy does not say which of the original annotators made its labels.
+
+The design decisions may have been influenced by DRIVE, STARE and \chase{}, because earlier experiments used them. HRF was not used until the models, settings and main comparisons were fixed.
+
+\subsection{Models}
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/pipeline.tex}}
+\caption{The two kinds of model. (a) MedSAM receives the image tile and automatic prompts made from the Frangi map. Green circles are points that tell MedSAM ``this is a vessel'', and red crosses are points that tell it ``this is background''. The map itself is also given as a mask prompt. The detail branch sees the image tile and the output of the mask decoder, and its correction is added to that output. The LoRA weights exist only in the LoRA version. (b) The U-Net receives the image tile and, in one version, the Frangi map. (c) Both models use the same steps after prediction. The example tile comes from the HRF dataset~\citep{budai2013hrf}, and its vessel map was predicted by LoRA MedSAM. The Frangi map and the points were computed again for this figure.}\label{fig:pipeline}
+\end{figure}
+
+We compared six models (Figure~\ref{fig:pipeline}):
+\begin{itemize}
+\item \textbf{Frangi filter}~\citep{frangi1998}: a classical vesselness filter with fixed hysteresis thresholds (0.45 and 0.80).
+\item \textbf{MedSAM, zero-shot}: the public ViT-B checkpoint without training.
+\item \textbf{MedSAM, frozen}: we trained the mask decoder, a small adapter on the image embedding, and a six-layer convolutional detail branch at tile resolution.
+\item \textbf{MedSAM, LoRA}: the same, plus rank-8 LoRA on the attention projection of all 12 encoder layers.
+\item \textbf{U-Net (image + map)}: five levels, 24 base channels, with the image and the Frangi map as input.
+\item \textbf{U-Net (image only)}: the same network, with the map set to zero.
+\end{itemize}
+MedSAM needs prompts. A prompt is normally a click or a box from the user, which tells the model what to segment. We made the prompts automatically from the Frangi map, so the user draws nothing. Each tile receives three kinds of prompt:
+\begin{itemize}
+\item \textbf{Vessel points} (green in Figure~\ref{fig:pipeline}): up to 16 points with the label ``object''. They lie on the centre lines of vessels that are strong in the Frangi map, and are spread over the tile. Up to half of them are placed at vessel branches.
+\item \textbf{Background points} (red): up to 8 points with the label ``not object''. They are chosen at random where the Frangi map is weak (below 0.3), more than 6 pixels from any strong vessel.
+\item \textbf{Mask prompt}: the Frangi map itself, as a first rough guess of the vessels.
+\end{itemize}
+The points can be wrong, because the Frangi filter can miss a vessel or mark something else. MedSAM is trained with these imperfect prompts and also sees the image, so it can learn not to follow them blindly. For the same reason, we often hid the prompts during training (Section~\ref{sec:training}).
+
+\subsection{Training}\label{sec:training}
+Every trained model saw 32,000 tiles of $256\times256$ pixels, enlarged to $1024\times1024$ for MedSAM. MedSAM used 8,000 steps of 4 tiles and a learning rate of $2\times10^{-4}$. The U-Net used 4,000 steps of 8 tiles and $5\times10^{-4}$. Both used AdamW with a weight decay of $10^{-4}$ and a cosine schedule. The loss was
+\begin{equation}
+L = L_{\mathrm{BCE}} + L_{\mathrm{Dice}} + 0.3\,L_{\mathrm{soft\;clDice}},
+\end{equation}
+where the last term follows Shit et al.~\citep{shit2021cldice}. We changed colour, brightness, contrast, blur, resolution and noise at random to imitate other cameras. The Frangi map was hidden with a probability of 0.5, and otherwise patches of it were erased with a probability of 0.5. For MedSAM, the points were also hidden with a probability of 0.5. Each configuration was trained with seeds 0, 1 and 2. Figure~\ref{fig:training} shows the training loss.
+
+\subsection{Prediction, clean-up and repair}\label{sec:repair}
+Each image was covered by $4\times4$ overlapping tiles. We averaged three views: the original, a horizontal flip and a vertical flip.
+
+The main results use a simple \emph{clean-up} that removes small pieces and arcs along the border of the retina. We also tested \emph{gap repair}. Persistent homology of the cubical complex gives the pixel at which two predicted pieces first join when the threshold is lowered. We trace a path through this pixel and close the gap in one of two ways: shortest gaps first, or with a small classifier that uses the length, the probability and vesselness along the path, and the direction and width of both vessel ends. Morphological closing was the baseline. All settings were chosen on 60 FIVES images.
+
+\subsection{Evaluation}
+We report Dice, clDice~\citep{shit2021cldice}, and the absolute error in the number of connected pieces (Betti-0 error). We also report three percentages of the labelled centreline, with a tolerance of 2 pixels:
+\begin{itemize}
+\item \textbf{Found}: covered by the prediction.
+\item \textbf{Connected}: covered by one connected predicted piece for each labelled piece.
+\item \textbf{Thin}: found, for vessels at most 3 pixels wide.
+\end{itemize}
+The two main comparisons were fixed in a locked file before HRF was opened (\path{results/v6/v6_HRF_LOCK_d224a5b6.json} in the code repository): U-Net (image + map) against LoRA MedSAM, and against frozen MedSAM, both in clDice. This plan was not registered in a public registry. We used two-sided Wilcoxon signed-rank tests with Holm correction, and 95\% confidence intervals from 5,000 bootstrap samples of images. Scores were averaged over seeds first. All other comparisons are exploratory and are given without a correction for multiple testing.
+
+For image quality, we applied four levels of blur, contrast loss and noise to the 68 DRIVE, STARE and \chase{} images. Levels 1 to 4 used a blur of 0.8, 1.4, 2.0 and 2.8 pixels, kept 85, 70, 55 and 40\% of the contrast, and added noise with a standard deviation of 0.01, 0.02, 0.03 and 0.04. The Frangi map was computed again from the damaged image. This experiment used seed 0 only.
+
+\subsection{Full-size evaluation}\label{sec:fullsize}
+This evaluation was added after HRF was opened, because we saw that resizing had broken its labels. We enlarged the saved probability maps to the original image size, applied the same threshold of 0.5, and compared them with the original labels. The clean-up was decided at 768 pixels, exactly as before. The 2-pixel tolerance and the 3-pixel limit for thin vessels were enlarged with the image. We did not train or change any model or setting.
+
+\subsection{Use of AI tools}
+Claude (Anthropic) was used to help write the analysis code and to help draft the paper. The author ran the experiments and takes full responsibility for the content.
+
+\section{Results}
+\subsection{Main comparison on HRF}
+LoRA MedSAM was better than the U-Net with image and map: the clDice difference was 0.0387 (95\% CI 0.0352 to 0.0423, Holm-corrected $p<0.0001$). Frozen MedSAM was also slightly better in clDice, by 0.0052 (0.0026 to 0.0079, $p=0.0007$). The second result depends on the score. The U-Net was better than frozen MedSAM in Dice by 0.003 and connected 3.2 percentage points more of the vessel tree.
+
+The full-size labels gave the same conclusions. LoRA MedSAM was better than the U-Net with the map by 0.0405 (0.0371 to 0.0442, $p<0.0001$), and frozen MedSAM by 0.0047 (0.0020 to 0.0075, $p=0.0025$). With these labels, LoRA MedSAM had a higher clDice than both U-Nets on all 45 images.
+
+\subsection{All datasets}
+Table~\ref{tab:main} and Figure~\ref{fig:models} show the planned results, and Table~\ref{tab:full} the full-size results.
+
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\caption{Planned results at 768 pixels, after clean-up. Trained models show the mean of three seeds, with the standard deviation for Dice and clDice. Connected, Found and Thin are percentages. Bold marks the highest Dice and clDice in each dataset. The Betti-0 error on HRF is left out because the resized labels are broken. Differences in the text are computed before rounding.}\label{tab:main}
+\input{tables/main_768.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{fig1_models.pdf}
+\caption{Planned results at 768 pixels, after clean-up. Each point is one seed, and the short line is the mean.}\label{fig:models}
+\end{figure}
+
+\textbf{Adapting the encoder.} LoRA raised clDice over the frozen encoder by 0.026 on average over DRIVE, STARE and \chase{}, and by 0.034 on HRF. The connected share rose by 14.9 and 9.6 percentage points. LoRA added only 0.3 million trainable parameters.
+
+\textbf{The Frangi map.} The image-only U-Net was better than the U-Net with the map. Its clDice was 0.012 higher on the three development datasets and 0.008 higher on HRF.
+
+\textbf{LoRA MedSAM against the best U-Net.} On the three development datasets, the image-only U-Net was 0.003 lower in clDice and 0.005 lower in Dice than LoRA MedSAM. The gap was larger on HRF: 0.030 in clDice and 0.014 in Dice. On the FIVES test images, the image-only U-Net had the highest scores. Figure~\ref{fig:typical} shows a typical HRF image.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.92\textwidth]{fig3_typical_hrf.png}
+\caption{The HRF image with the median clDice of the U-Net (image + map), seed 0, scored at 768 pixels. White: correct. Red: false vessel. Blue: missed vessel. Many thin labelled vessels appear as short, separate pieces at this resolution. Image from the HRF dataset~\citep{budai2013hrf}.}\label{fig:typical}
+\end{figure}
+
+\subsection{Poor image quality}
+LoRA MedSAM and the image-only U-Net fell at a similar rate, and frozen MedSAM fell fastest (Table~\ref{tab:poor}, Figure~\ref{fig:poor}). At the worst level, the best model still found only about one third of the vessel tree, so missing vessels were the main problem.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Mean Dice over DRIVE, STARE and \chase{} on damaged images (seed 0).}\label{tab:poor}
+\input{tables/poor_images.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{fig2_poor_images.pdf}
+\caption{Scores on images that were damaged with blur, contrast loss and noise. Mean over DRIVE, STARE and \chase{}, seed 0.}\label{fig:poor}
+\end{figure}
+
+\subsection{Clean-up, gap repair and cost}
+Gap repair left Dice and clDice almost unchanged. For LoRA MedSAM and the U-Nets, the two homology-based methods connected about 0.5 to 1.5 percentage points more of the vessel tree (Figure~\ref{fig:steps}). For frozen MedSAM, which leaves more gaps, the gain was 7.8 to 9.0 points on the development datasets and 3.4 to 3.7 on HRF.
+
+The simple clean-up had mixed effects. With full-size labels, it reduced the Betti-0 error of the four trained models by 18 to 68 pieces on the development datasets and by 26 to 57 on HRF. It raised clDice by 0.002 to 0.011 on the development datasets, but lowered it by 0.005 to 0.010 on HRF. It probably removed some true small vessels there.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{fig5_steps.pdf}
+\caption{Change in the connected vessel tree from each step at 768 pixels, with 95\% intervals. Clean-up is compared with the raw prediction, and the other steps with the cleaned prediction. The scales differ between panels.}\label{fig:steps}
+\end{figure}
+
+LoRA MedSAM needed about 35 times more time and 16 times more memory than the U-Net (Table~\ref{tab:cost}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Cost for one image with three views on an NVIDIA L4 GPU. Parameters are in millions. U-Net (image only) is the same network with the map set to zero, so its parameter count, time and memory cost are the same as those of U-Net (image + map). It was not timed separately.}\label{tab:cost}
+\input{tables/cost.tex}
+\end{table}
+
+\subsection{A problem with the HRF labels at low resolution}\label{sec:labels}
+HRF images are $3504\times2336$ pixels. When we resized their labels to 768 pixels, many thin vessels broke into short pieces. The mean number of label pieces per image rose from 10.3 at full size to 253.5 at 768 pixels (Figure~\ref{fig:pieces}). The other three datasets were almost unaffected.
+
+At 768 pixels, every trained model had a Betti-0 error of about 245 pieces on HRF. With full-size labels, the error was 5.0 to 7.8. The high value came from the labels, not from the models.
+
+The other scores fell slightly for every trained model on HRF, but the order of the four trained models in clDice, Dice and connected share stayed the same (Table~\ref{tab:full}, Figure~\ref{fig:fullsize}). LoRA MedSAM still connected 6.0 points more of the vessel tree than the image-only U-Net, and found 6.6 points more of the thin vessels. Its Betti-0 error was slightly higher, by 1.4 pieces (95\% CI 0.3 to 2.5).
+
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\caption{Full-size results on the external datasets, after clean-up. This evaluation was added after HRF was opened. Columns as in Table~\ref{tab:main}. Differences in the text are computed before rounding.}\label{tab:full}
+\input{tables/main_full_size.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{fig4_full_size_check.pdf}
+\caption{Planned scores at 768 pixels and scores with full-size labels. Each point is the mean over images and seeds. The scales differ between panels. Zero-shot MedSAM is left out because its scores are far lower.}\label{fig:fullsize}
+\end{figure}
+
+\section{Discussion}
+The frozen and adapted versions of MedSAM lead to different conclusions. With a frozen encoder, MedSAM was below the image-only U-Net in Dice and clDice on every dataset. With LoRA, it matched or beat both U-Nets in Dice and clDice on every external dataset. A study that tests only one of these versions could wrongly conclude that foundation models do, or do not, help. This happened to us: after experiments 4 and 5 we believed that the U-Net was the better model, and experiment 6 reversed that.
+
+The gain has a cost. When speed or hardware is limited, an image-only U-Net trained on FIVES is a strong choice. This agrees with Fadugba et al.~\citep{fadugba2024benchmark}, who found that a standard U-Net performs about as well as more complex networks when there is enough training data. LoRA MedSAM may be more attractive when the images differ strongly from the training images, although our evidence for this is one dataset.
+
+Several additions that seem helpful were not. The Frangi map made the U-Net worse, perhaps because the map contains errors that the network learns to trust. The topology-based methods shared a pattern: each looked useful against a weak baseline, and most of the gain disappeared when a simple step (deleting small pieces, ranking gaps by simple evidence) or a better model was used. For better models, most of the remaining error was vessels that were not found, and repair cannot recover these. We do not claim that topology methods fail in general. We tested our own versions, and we did not run published methods such as TopoTTA~\citep{zhou2025topotta}.
+
+Resolution also matters for topology scores. A Betti-0 error computed on shrunken labels would have made every model look equally poor on HRF. This is a practical example of the label problems described by Berger et al.~\citep{berger2024pitfalls}.
+
+\subsection{Limits}
+\begin{itemize}
+\item \textbf{HRF labels.} The planned test used labels that were damaged by resizing. The full-size evaluation agreed with it, but was added after HRF was opened. The models still saw HRF at 768 pixels, so they may have missed vessels that are visible at full size.
+\item \textbf{Baseline choice.} The planned comparison used the U-Net with the map, which turned out to be the weaker U-Net. The comparison with the image-only U-Net on HRF was not planned as a main test.
+\item \textbf{Prompts.} MedSAM always received prompts from the Frangi map. We did not test the final models without them, so the map may also limit MedSAM.
+\item \textbf{Training.} We used one training dataset and one training length. The models saw the same number of tiles, but MedSAM and the U-Net had different learning rates and batch sizes, and neither was tuned in full.
+\item \textbf{MedSAM pre-training data.} We did not check whether the images used to train MedSAM include images from our test datasets. Any overlap would favour MedSAM.
+\item \textbf{Baselines.} We did not test full fine-tuning, nnU-Net or other vessel-specific networks.
+\item \textbf{Image quality.} The damage was artificial and used one seed. Real poor-quality images may behave differently.
+\item \textbf{Labels.} Annotation style differs between datasets, which affects thin vessels in particular. We used one label set per dataset.
+\item \textbf{Earlier experiments.} Experiments 1 to 3 used one seed and weaker base models. They were exploratory.
+\item \textbf{Clinical use.} We measured segmentation only, not diagnosis or patient outcomes.
+\end{itemize}
+
+\section{Conclusion}
+Adapting the encoder made MedSAM the strongest model on HRF, whereas a frozen MedSAM was weaker than a small image-only U-Net on every dataset. That U-Net remained close to the adapted MedSAM on three of the four external datasets, at a much lower cost. We recommend that studies of foundation models for vessels report an adapted encoder, a small image-only baseline, a simple clean-up as the bar for topology methods, and topology scores at a resolution where the labels stay connected.
+
+\section*{Declarations}
+\begin{itemize}
+\item \textbf{Data.} All datasets are public: FIVES (\url{https://doi.org/10.1038/s41597-022-01564-3}), DRIVE (\url{https://drive.grand-challenge.org/}), STARE (\url{http://cecas.clemson.edu/~ahoover/stare/probing}), \chase{} (\url{https://blogs.kingston.ac.uk/retinal/chasedb1}) and HRF (\url{https://www5.cs.fau.de/research/data/fundus-images/}). HRF is released under the Creative Commons Attribution 4.0 licence, and its example images are shown under that licence, resized and cropped. No images from the other datasets are shown or redistributed; their terms are set by the providers.
+\item \textbf{Code and results.} \url{https://github.com/Sporkboys/medsam-vessel-generalization}
+\item \textbf{Ethics.} This study used public, existing images only.
+\item \textbf{Funding.} This work received no funding.
+\item \textbf{Conflicts of interest.} None.
+\end{itemize}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\renewcommand{\thefigure}{A\arabic{figure}}\setcounter{figure}{0}
+\renewcommand{\thetable}{A\arabic{table}}\setcounter{table}{0}
+
+\section{Earlier experiments}\label{app:earlier}
+All experiments in this appendix were scored on DRIVE, STARE and \chase{} (68 images) at 768 pixels. Means and intervals give the three datasets equal weight. The numbers in the section titles match Table~\ref{tab:path}.
+
+\subsection{Experiment 1: test-time adaptation with topology losses}
+\textbf{Idea.} When MedSAM sees a new camera, broken vessels might be a useful signal for adapting it without labels.
+
+\textbf{Method.} We trained the mask decoder and an adapter on 200 FIVES images for 1,500 steps of 4 tiles, with a frozen encoder. For each test image we started from these weights, made three views, and took five gradient steps on the LayerNorm weights of the decoder and one prompt vector. We compared four losses: entropy, as in Tent~\citep{wang2021tent}; Dice consistency between views; Dice with soft clDice consistency; and the same with a persistent-homology term. The learning rate of each was chosen on six FIVES images that we had damaged.
+
+\textbf{Result.} No adaptation method was clearly better than averaging the three views (Table~\ref{tab:v1}, Figure~\ref{fig:v1}). The full topology loss reduced the Betti-0 error by 12.9 (95\% CI 7.9 to 18.4). However, deleting pieces smaller than 25 pixels reduced it from 229 to 46 without any adaptation, and adaptation then made almost no difference (45.7 against 46.2). The homology term had no benefit over the same loss without it. The model also depended strongly on the Frangi map: with an empty mask prompt, Dice fell from 0.763 to 0.382.
+
+\textbf{Caution.} The damaged FIVES images used for tuning were too hard, with a Dice of only 0.24 before adaptation. The learning rates may therefore be poor choices, and the ranking of the adaptation methods is provisional.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Experiment 1. Betti-0 and Betti-1 are absolute errors. The box in the second row was taken from the ground truth. ``Small pieces'' are smaller than 25 pixels.}\label{tab:v1}
+\input{tables/v1_adaptation.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{figA1_test_time_adaptation.pdf}
+\caption{Experiment 1. (a, b) The full topology loss minus each other method, with 95\% intervals. Higher clDice and lower Betti-0 error are better. (c) Betti-0 error with and without deleting small pieces.}\label{fig:v1}
+\end{figure}
+
+\subsection{Experiment 2: gap repair by prompting MedSAM again}
+\textbf{Idea.} Homology can find where two vessel pieces almost touch. MedSAM could then be prompted at that place to close the gap.
+
+\textbf{Method.} We trained a stronger base model on all 400 FIVES training images (12,000 tiles), with the detail branch and with the Frangi map hidden in half of the tiles. We then compared closing, drawing every gap path, and prompting MedSAM again, with and without a filter that rejects unlikely gaps. We also erased 680 short pieces of correctly found vessels and counted how many were restored.
+
+\textbf{Result.} All homology-based methods reduced the number of pieces, but Dice and clDice changed by less than 0.001 (Table~\ref{tab:v2}, Figure~\ref{fig:v2}). Prompting again restored more artificial cuts than drawing the path (560 against 379 of 680).
+
+\textbf{Correction.} We first read the higher share of real links after re-prompting as a benefit of MedSAM's answer. The methods had accepted different numbers of links, so this comparison was not fair. Experiment 3 removed the apparent benefit.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Experiment 2. ``Links'' is the number of gaps closed on 68 images, and ``Real'' the share that follows a labelled vessel.}\label{tab:v2}
+\input{tables/v2_repair.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{figA2_gap_repair.pdf}
+\caption{Experiment 2. (a) Betti-0 error. (b) Links that do and do not follow the label. (c) Artificial cuts that were restored, as the mean of the three datasets.}\label{fig:v2}
+\end{figure}
+
+\subsection{Experiment 3: a fair test of MedSAM's answer}
+\textbf{Method.} Every method ranked the same 989 candidate gaps, of which 652 were real. We compared gap length alone, simple image evidence, MedSAM looking again at the gap without a new prompt, MedSAM prompted at the gap, and evidence combined with MedSAM's answers. The rankings were learned on FIVES.
+
+\textbf{Result.} MedSAM's answers added nothing measurable to the simple evidence (difference in average precision $-$0.002, 95\% CI $-$0.023 to 0.020), and marking the gap did not help either (0.007, $-$0.029 to 0.039). Image evidence was better than length alone (0.025, 0.006 to 0.050). See Figure~\ref{fig:v3}.
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\textwidth]{figA3_ranking_gaps.pdf}
+\caption{Experiment 3. (a) Share of real links among the most trusted gaps, with all datasets together, from 25 gaps on. (b) Average precision with 95\% intervals, with equal weight for each dataset.}\label{fig:v3}
+\end{figure}
+
+\subsection{Experiment 4: the same repair on MedSAM and a U-Net}
+\textbf{Method.} We applied the repair to frozen MedSAM and to the U-Net (image + map), with three seeds each.
+
+\textbf{Result.} The classifier-based repair raised the connected share of MedSAM by 7.4 points (95\% CI 6.4 to 8.4), but that of the U-Net by only 1.0 (0.8 to 1.2). The U-Net was better than MedSAM even before repair (Table~\ref{tab:v4}, Figure~\ref{fig:v4}). For the U-Net, the classifier was not better than closing the shortest gaps first.
+
+\textbf{Correction.} The U-Net had seen 32,000 training tiles and MedSAM only 12,000. In experiment 5 we trained MedSAM with 32,000 tiles. It improved, but stayed behind the U-Net.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Experiments 4 and 5: the same repair on two models, with unequal and equal training.}\label{tab:v4}
+\input{tables/v4_two_models.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.9\textwidth]{figA4_two_models.pdf}
+\caption{Experiment 4. Each line is one seed.}\label{fig:v4}
+\end{figure}
+
+\subsection{Experiment 5: does repair matter more on poor images?}
+\textbf{Method.} We damaged the images as in Section~\ref{sec:methods} and repaired the predictions of the U-Net (image + map, three seeds). Before we saw the results, we fixed three conditions for continuing with repair: the gain must grow with damage, it must reach 3 points at the strongest level, and at least 70\% of the links must be real.
+
+\textbf{Result.} Two of the three conditions failed. The gain did not grow ($-$0.04 points per level, 95\% CI $-$0.14 to 0.07) and was 1.0 point at the strongest level (0.7 to 1.3). The third condition was met, with 93\% real links. The share of the vessel tree that was found fell from 88\% to 26\%, so poor images made vessels disappear and did not mainly break them (Figure~\ref{fig:v5}). Of the single kinds of damage, noise reduced the share that was found most (Table~\ref{tab:v5}). We stopped the work on repair.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Experiment 5: kinds of damage, for the U-Net (image + map). Found and Connected are percentages.}\label{tab:v5}
+\input{tables/v5_damage.tex}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.95\textwidth]{figA5_repair_and_damage.pdf}
+\caption{Experiment 5. (a) Vessel tree found and connected. (b) Gain in connected vessel tree from the classifier-based repair, with 95\% intervals.}\label{fig:v5}
+\end{figure}
+
+\section{Mistakes and corrections}\label{app:mistakes}
+We list the mistakes that changed, or could have changed, a conclusion.
+\begin{enumerate}
+\item \textbf{Tuning images that were too hard} (experiment 1). The ranking of the adaptation methods is provisional.
+\item \textbf{A weak baseline} (experiment 1). The lower Betti-0 error after adaptation could be reached by deleting small pieces.
+\item \textbf{An unfair comparison} (experiment 2). Methods were compared at different numbers of links. Experiment 3 corrected this, and the claimed benefit disappeared.
+\item \textbf{Unequal training} (experiment 4). The U-Net had seen 2.7 times more tiles than MedSAM. Experiment 5 corrected this.
+\item \textbf{A conclusion that was too broad} (experiments 4 and 5). We concluded that the U-Net was better than MedSAM. This holds only for the frozen encoder.
+\item \textbf{Broken labels} (experiment 6). Resizing damaged the HRF labels. Experiment 7 corrected this after HRF had been opened.
+\item \textbf{An unfinished check.} We prepared a blind review to find out how often ``false'' links follow a real vessel that the label missed. It was never carried out, so we make no claim about it.
+\end{enumerate}
+
+\clearpage
+\section{Additional figures}
+\begin{figure}[htbp]
+\centering\includegraphics[width=.65\textwidth]{figA6_label_pieces.pdf}
+\caption{Number of connected pieces in every label, before and after resizing. The black line is the median. The horizontal axis is logarithmic.}\label{fig:pieces}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.75\textwidth]{figA7_training.png}
+\caption{Training loss of every model and seed, as the mean of 100 steps. Solid, dashed and dotted lines are seeds 0, 1 and 2. The models use different batch sizes, so compare the shapes and not the exact heights.}\label{fig:training}
+\end{figure}
+\end{document}
