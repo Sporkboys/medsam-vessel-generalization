@@ -1,0 +1,85 @@
+{
+  "config": {
+    "version": 2,
+    "seed": 0,
+    "model": "wanglab/medsam-vit-base",
+    "prep": 2,
+    "size": 768,
+    "tile": 256,
+    "tiles_per_side": 4,
+    "n_train": 400,
+    "train_steps": 3000,
+    "batch": 4,
+    "lr": 0.0002,
+    "hide_map": 0.5,
+    "hide_points": 0.5,
+    "n_pos": 16,
+    "n_neg": 8,
+    "micro_batch": 4,
+    "n_fit": 60,
+    "n_check": 20,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "unet_width": 24,
+    "unet_steps": 4000,
+    "unet_batch": 8,
+    "unet_lr": 0.0005,
+    "n_review": 100,
+    "target_precision": 0.8,
+    "max_gap": 40,
+    "max_repairs": 80,
+    "n_cuts": 10,
+    "targets": [
+      "DRIVE",
+      "STARE",
+      "CHASE"
+    ]
+  },
+  "levels": {
+    "1": [
+      0.8,
+      0.85,
+      0.01
+    ],
+    "2": [
+      1.4,
+      0.7,
+      0.02
+    ],
+    "3": [
+      2.0,
+      0.55,
+      0.03
+    ],
+    "4": [
+      2.8,
+      0.4,
+      0.04
+    ]
+  },
+  "rule": {
+    "min_gain": 3.0,
+    "min_real": 70.0
+  },
+  "tests": [
+    [
+      "1. The gain grows with damage",
+      false,
+      "slope -0.04 points per level (-0.14 to 0.07)"
+    ],
+    [
+      "2. The gain at level 4 is at least 3 points",
+      false,
+      "0.96 points (0.69 to 1.29)"
+    ],
+    [
+      "3. At least 70% of the links are real at level 4",
+      true,
+      "93%"
+    ]
+  ],
+  "smoke_test": false
+}

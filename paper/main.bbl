@@ -1,0 +1,175 @@
+\begin{thebibliography}{20}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ma et~al.(2024)Ma, He, Li, Han, You, and Wang]{ma2024medsam}
+Jun Ma, Yuting He, Feifei Li, Lin Han, Chenyu You, and Bo~Wang.
+\newblock Segment anything in medical images.
+\newblock \emph{Nature Communications}, 15:\penalty0 654, 2024.
+\newblock \doi{10.1038/s41467-024-44824-z}.
+
+\bibitem[Hu et~al.(2021)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and
+  Chen]{hu2021lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen.
+\newblock {LoRA}: Low-rank adaptation of large language models, 2021.
+\newblock URL \url{https://arxiv.org/abs/2106.09685}.
+\newblock arXiv:2106.09685.
+
+\bibitem[Ronneberger et~al.(2015)Ronneberger, Fischer, and
+  Brox]{ronneberger2015unet}
+Olaf Ronneberger, Philipp Fischer, and Thomas Brox.
+\newblock {U-Net}: Convolutional networks for biomedical image segmentation,
+  2015.
+\newblock URL \url{https://arxiv.org/abs/1505.04597}.
+\newblock arXiv:1505.04597.
+
+\bibitem[Fontaneli and Comin(2026)]{fontaneli2026thin}
+Carlos~Eduardo Fontaneli and Cesar~H. Comin.
+\newblock Evaluating {SAM}-based and convolutional architectures in thin
+  retinal vessel segmentation: Model capacity, computational cost and
+  foundation pre-training, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.00396}.
+\newblock arXiv:2611.00396.
+
+\bibitem[Mandal et~al.(2025)Mandal, Karthikeyan, and
+  Paldhe]{mandal2025sam2lora}
+S.~Mandal, D.~Karthikeyan, and M.~Paldhe.
+\newblock {SAM2LoRA}: Composite loss-guided, parameter-efficient finetuning of
+  {SAM2} for retinal fundus segmentation, 2025.
+\newblock URL \url{https://arxiv.org/abs/2510.10288}.
+\newblock arXiv:2510.10288.
+
+\bibitem[Huang et~al.(2026)Huang, Miyazaki, Xu, Liu, Fan, and
+  Omachi]{huang2026tapdecoder}
+Y.~Huang, T.~Miyazaki, K.~Xu, X.~Liu, Y.~Fan, and S.~Omachi.
+\newblock Topology-aware parameter-efficient adaptation for cross-dataset
+  retinal vessel segmentation, 2026.
+\newblock URL \url{https://arxiv.org/abs/2609.26189}.
+\newblock arXiv:2609.26189.
+
+\bibitem[Shit et~al.(2021)Shit, Paetzold, Sekuboyina, Ezhov, Unger, Zhylka,
+  Pluim, Bauer, and Menze]{shit2021cldice}
+Suprosanna Shit, Johannes~C. Paetzold, Anjany Sekuboyina, Ivan Ezhov, Alexander
+  Unger, Andrey Zhylka, Josien P.~W. Pluim, Ulrich Bauer, and Bjoern~H. Menze.
+\newblock {clDice}: A novel topology-preserving loss function for tubular
+  structure segmentation.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition}, 2021.
+\newblock \doi{10.1109/CVPR46437.2021.01629}.
+
+\bibitem[Clough et~al.(2022)Clough, Byrne, Oksuz, Zimmer, Schnabel, and
+  King]{clough2022topological}
+James~R. Clough, Nicholas Byrne, Ilkay Oksuz, Veronika~A. Zimmer, Julia~A.
+  Schnabel, and Andrew~P. King.
+\newblock A topological loss function for deep-learning based image
+  segmentation using persistent homology.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine
+  Intelligence}, 44\penalty0 (12):\penalty0 8766--8778, 2022.
+\newblock \doi{10.1109/TPAMI.2020.3013679}.
+
+\bibitem[Hu et~al.(2019)Hu, Li, Samaras, and Chen]{hu2019topology}
+Xiaoling Hu, Fuxin Li, Dimitris Samaras, and Chao Chen.
+\newblock Topology-preserving deep image segmentation, 2019.
+\newblock URL \url{https://arxiv.org/abs/1906.05404}.
+\newblock arXiv:1906.05404.
+
+\bibitem[Stucki et~al.(2022)Stucki, Paetzold, Shit, Menze, and
+  Bauer]{stucki2022betti}
+Nico Stucki, Johannes~C. Paetzold, Suprosanna Shit, Bjoern Menze, and Ulrich
+  Bauer.
+\newblock Topologically faithful image segmentation via induced matching of
+  persistence barcodes, 2022.
+\newblock URL \url{https://arxiv.org/abs/2211.15272}.
+\newblock arXiv:2211.15272.
+
+\bibitem[Berger et~al.(2024)Berger, Lux, Weers, Menten, Rueckert, and
+  Paetzold]{berger2024pitfalls}
+Alexander~H. Berger, Laurin Lux, Alexander Weers, Martin Menten, Daniel
+  Rueckert, and Johannes~C. Paetzold.
+\newblock Pitfalls of topology-aware image segmentation, 2024.
+\newblock URL \url{https://arxiv.org/abs/2412.14619}.
+\newblock arXiv:2412.14619.
+
+\bibitem[Jin et~al.(2022)Jin, Huang, Zhou, Li, Yan, Sun, Zhang, Wang, and
+  Ye]{jin2022fives}
+Kai Jin, Xingru Huang, Jingxing Zhou, Yunxiang Li, Yan Yan, Yibao Sun, Qianni
+  Zhang, Yaqi Wang, and Juan Ye.
+\newblock {FIVES}: A fundus image dataset for artificial intelligence based
+  vessel segmentation.
+\newblock \emph{Scientific Data}, 9:\penalty0 475, 2022.
+\newblock \doi{10.1038/s41597-022-01564-3}.
+
+\bibitem[Staal et~al.(2004)Staal, Abr{\`a}moff, Niemeijer, Viergever, and van
+  Ginneken]{staal2004drive}
+Joes Staal, Michael~D. Abr{\`a}moff, Meindert Niemeijer, Max~A. Viergever, and
+  Bram van Ginneken.
+\newblock Ridge-based vessel segmentation in color images of the retina.
+\newblock \emph{IEEE Transactions on Medical Imaging}, 23\penalty0
+  (4):\penalty0 501--509, 2004.
+\newblock \doi{10.1109/TMI.2004.825627}.
+
+\bibitem[Hoover et~al.(2000)Hoover, Kouznetsova, and Goldbaum]{hoover2000stare}
+A.~Hoover, V.~Kouznetsova, and M.~Goldbaum.
+\newblock Locating blood vessels in retinal images by piecewise threshold
+  probing of a matched filter response.
+\newblock \emph{IEEE Transactions on Medical Imaging}, 19\penalty0
+  (3):\penalty0 203--210, 2000.
+\newblock \doi{10.1109/42.845178}.
+
+\bibitem[Fraz et~al.(2012)Fraz, Remagnino, Hoppe, Uyyanonvara, Rudnicka, Owen,
+  and Barman]{fraz2012chase}
+Muhammad~Moazam Fraz, Paolo Remagnino, Andreas Hoppe, Bunyarit Uyyanonvara,
+  Alicja~R. Rudnicka, Christopher~G. Owen, and Sarah~A. Barman.
+\newblock An ensemble classification-based approach applied to retinal blood
+  vessel segmentation.
+\newblock \emph{IEEE Transactions on Biomedical Engineering}, 59\penalty0
+  (9):\penalty0 2538--2548, 2012.
+\newblock \doi{10.1109/TBME.2012.2205687}.
+
+\bibitem[Budai et~al.(2013)Budai, Bock, Maier, Hornegger, and
+  Michelson]{budai2013hrf}
+A.~Budai, R.~Bock, A.~Maier, J.~Hornegger, and G.~Michelson.
+\newblock Robust vessel segmentation in fundus images.
+\newblock \emph{International Journal of Biomedical Imaging}, 2013:\penalty0
+  154860, 2013.
+\newblock \doi{10.1155/2013/154860}.
+
+\bibitem[Frangi et~al.(1998)Frangi, Niessen, Vincken, and
+  Viergever]{frangi1998}
+Alejandro~F. Frangi, Wiro~J. Niessen, Koen~L. Vincken, and Max~A. Viergever.
+\newblock Multiscale vessel enhancement filtering.
+\newblock In \emph{Medical Image Computing and Computer-Assisted Intervention},
+  volume 1496 of \emph{LNCS}, pages 130--137, 1998.
+\newblock \doi{10.1007/BFb0056195}.
+
+\bibitem[Fadugba et~al.(2024)Fadugba, K{\"o}hler, Koch, Manescu, and
+  Berens]{fadugba2024benchmark}
+Jeremiah Fadugba, Patrick K{\"o}hler, Lisa Koch, Petru Manescu, and Philipp
+  Berens.
+\newblock Benchmarking retinal blood vessel segmentation models for
+  cross-dataset and cross-disease generalization, 2024.
+\newblock URL \url{https://arxiv.org/abs/2406.14994}.
+\newblock arXiv:2406.14994.
+
+\bibitem[Zhou et~al.(2025)Zhou, Wang, Li, Qu, Guo, Liu, Tang, Lin, and
+  Zheng]{zhou2025topotta}
+Jiale Zhou, Wenhan Wang, Shikun Li, Xiaolei Qu, Xin Guo, Yizhong Liu, Wenzhong
+  Tang, Xun Lin, and Yefeng Zheng.
+\newblock {TopoTTA}: Topology-enhanced test-time adaptation for tubular
+  structure segmentation.
+\newblock In \emph{IEEE/CVF International Conference on Computer Vision}, pages
+  24123--24134, 2025.
+
+\bibitem[Wang et~al.(2021)Wang, Shelhamer, Liu, Olshausen, and
+  Darrell]{wang2021tent}
+Dequan Wang, Evan Shelhamer, Shaoteng Liu, Bruno Olshausen, and Trevor Darrell.
+\newblock Tent: Fully test-time adaptation by entropy minimization.
+\newblock In \emph{International Conference on Learning Representations}, 2021.
+\newblock URL \url{https://arxiv.org/abs/2006.10726}.
+\newblock arXiv:2006.10726.
+
+\end{thebibliography}

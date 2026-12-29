@@ -1,0 +1,119 @@
+% Figure 1. Used by main.tex, and by pipeline_standalone.tex for a separate PDF.
+% Needs: graphicx, xcolor, tikz with the libraries arrows.meta and positioning.
+\definecolor{ink}{HTML}{20252D}\definecolor{soft}{HTML}{5E6673}%
+\definecolor{trainline}{HTML}{2459A9}\definecolor{trainfill}{HTML}{DDE9F9}%
+\definecolor{fixline}{HTML}{868D98}\definecolor{fixfill}{HTML}{EBEDF0}%
+\definecolor{loraline}{HTML}{C0590B}\definecolor{lorafill}{HTML}{FDE5CF}%
+\definecolor{panel}{HTML}{FAFBFC}\definecolor{panelline}{HTML}{D3D8DF}%
+\newcommand{\figfont}{\fontfamily{phv}\fontsize{7.7}{9.1}\selectfont}%
+\newcommand{\figsmall}{\fontfamily{phv}\fontsize{6.6}{7.7}\selectfont}%
+% Badges: a snowflake for frozen parts, a flame for trained parts.
+\newcommand{\frozen}[1]{\begin{scope}[shift={#1}]%
+  \fill[white,draw=fixline,line width=.5pt] (0,0) circle (.155);%
+  \foreach \a in {0,60,120,180,240,300}{\draw[fixline!80!black,line width=.5pt,line cap=round,rotate=\a] (0,0)--(0,.112) (0,.066)--(.034,.1) (0,.066)--(-.034,.1);}%
+\end{scope}}%
+\newcommand{\trained}[2]{\begin{scope}[shift={#1}]%
+  \fill[white,draw=#2,line width=.5pt] (0,0) circle (.155);%
+  \fill[#2] (.005,.115) .. controls (.03,.05) and (.09,.03) .. (.08,-.035) .. controls (.075,-.085) and (.035,-.105) .. (0,-.105)%
+    .. controls (-.045,-.105) and (-.085,-.075) .. (-.08,-.02) .. controls (-.077,.01) and (-.055,.03) .. (-.045,.05) .. controls (-.035,.03) and (-.03,.02) .. (-.015,.015) .. controls (-.02,.05) and (-.012,.09) .. cycle;%
+\end{scope}}%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\figfont,text=ink,>={Stealth[length=1.6mm,width=1.35mm]},
+  block/.style={draw,rounded corners=1.6pt,align=center,inner sep=2.5pt,line width=.65pt,minimum height=9mm},
+  fixed/.style={block,draw=fixline,fill=fixfill},
+  train/.style={block,draw=trainline,fill=trainfill},
+  shared/.style={block,draw=ink!55,fill=white,minimum width=2.2cm},
+  pic/.style={inner sep=0pt,draw=ink!70,line width=.5pt},
+  flow/.style={->,draw=ink,line width=.7pt,rounded corners=2.2pt},
+  opt/.style={flow,densely dashed},
+  skip/.style={->,draw=soft,line width=.5pt,>={Stealth[length=1.3mm,width=1.1mm]}},
+  sub/.style={font=\figsmall,text=soft,align=center,inner sep=1pt},
+  op/.style={draw=ink,circle,inner sep=0pt,minimum size=3.4mm,line width=.6pt,fill=white},
+  head/.style={font=\figfont\bfseries,anchor=north west,inner sep=0pt}]
+% ---------------------------------------------------------------- panels
+\foreach \x/\y/\X/\Y in {1.5/2.55/11.6/-3.3, 1.5/-3.5/11.6/-6.35, 12.0/2.55/14.5/-6.35}
+  {\draw[draw=panelline,fill=panel,line width=.6pt,rounded corners=3pt] (\x,\y) rectangle (\X,\Y);}
+\node[head] at (-.85,2.38) {Input};
+\node[head] at (1.68,2.38) {(a) MedSAM};
+\node[head] at (1.68,-3.67) {(b) U-Net};
+\node[head] at (12.18,2.38) {(c) Shared steps};
+% ---------------------------------------------------------------- input
+\node[pic] (img) at (0,0) {\includegraphics[width=1.7cm]{tile_image.png}};
+\node[sub,above=1.5pt of img] {Image tile, 256\,\texttimes\,256};
+\node[pic] (fra) at (0,-2.3) {\includegraphics[width=1.7cm]{tile_frangi.png}};
+\node[sub,below=1.5pt of fra] (fralab) {Frangi map};
+\draw[flow] (img)--(fra);
+% ---------------------------------------------------------------- (a) MedSAM
+\draw[draw=fixline,fill=fixfill,line width=.65pt,rounded corners=1.6pt] (1.98,1.0)--(4.1,.68)--(4.1,-.68)--(1.98,-1.0)--cycle;
+\node[align=center] at (3.05,.24) {Image encoder\\[.4pt]{\figsmall\color{soft}ViT-B, 12 blocks}};
+\node[draw=loraline,fill=lorafill,rounded corners=1.6pt,line width=.65pt,inner xsep=3pt,inner ysep=2.2pt,font=\figsmall] (lor) at (2.98,-.5) {LoRA, rank 8\hspace*{2.2mm}};
+\node[train,minimum width=1.15cm] (ada) at (6.12,0) {Adapter};
+\node[op] (add) at (7.05,0) {};
+\draw[draw=trainline,fill=trainfill,line width=.65pt,rounded corners=1.6pt] (7.42,.55)--(8.9,.85)--(8.9,-.85)--(7.42,-.55)--cycle;
+\node[align=center] at (8.16,0) {Mask\\decoder};
+\node[op] (sum) at (11.2,0) {};
+\foreach \n in {add,sum}{\draw[ink,line width=.6pt] ([xshift=-.9mm]\n.center)--([xshift=.9mm]\n.center) ([yshift=-.9mm]\n.center)--([yshift=.9mm]\n.center);}
+\node[train,minimum width=1.75cm] (det) at (9.95,1.5) {Detail branch\\[.4pt]{\figsmall\color{soft}6 conv.\ layers}};
+\node[pic] (pro) at (3.05,-2.3) {\includegraphics[width=1.45cm]{tile_prompts.png}};
+\node[fixed,minimum width=1.5cm] (pen) at (8.16,-2.3) {Prompt\\encoder};
+\draw[flow] (img.east)--(1.98,0);
+\draw[flow] (4.1,0)--(ada); \draw[flow] (ada)--(add); \draw[flow] (add)--(7.42,0); \draw[flow] (8.9,0)--(sum);
+\node[sub] at (4.82,-.22) {256\,\texttimes\,64\,\texttimes\,64};
+\node[sub] at (9.95,-.22) {256\,\texttimes\,256};
+\draw[flow] (5.05,0) -- (5.05,.85) -| (add.north); \fill[ink] (5.05,0) circle (1.05pt);
+\draw[flow] (1.2,0) |- (det.west); \fill[ink] (1.2,0) circle (1.05pt);
+\draw[flow] (9.95,0)--(det.south); \fill[ink] (9.95,0) circle (1.05pt);
+\draw[flow] (det.east) -| (sum.north);
+\draw[flow] (fra)--(pro);
+\draw[flow] (pro)--  (pen);
+\draw[flow] (pen)--(8.16,-.7);
+\node[sub,above=1.5pt of pro] {Automatic prompts};
+\definecolor{posdot}{HTML}{19A974}\definecolor{negdot}{HTML}{E8453C}
+\fill[posdot] (4.02,-1.72) circle (.075);
+\node[sub,text=ink,anchor=base west] at (4.17,-1.79) {16 points: ``this is a vessel''};
+\foreach \s in {1,-1}{\draw[negdot,line width=1.1pt,line cap=round] (3.96,{-2.05-\s*.06})--(4.08,{-2.05+\s*.06});}
+\node[sub,text=ink,anchor=base west] at (4.17,-2.12) {8 points: ``this is background''};
+\node[sub,text=ink,anchor=base west] at (3.93,-2.6) {+ Frangi map as mask prompt};
+\frozen{(4.1,.68)}\frozen{(pen.north east)}
+\trained{(ada.south east)}{trainline}\trained{(8.9,.85)}{trainline}\trained{(det.north east)}{trainline}\trained{(lor.east)}{loraline}
+% ---------------------------------------------------------------- (b) U-Net
+\node[op,minimum size=4.2mm,font=\figsmall] (cat) at (3.05,-4.95) {C};
+\begin{scope}[shift={(4.55,-4.95)}]
+\foreach \i/\c/\h in {0/24/1.72,1/48/1.36,2/96/1.02,3/192/.7}{
+  \draw[draw=trainline,fill=trainfill,line width=.6pt,rounded corners=.6pt] (\i*.7,-\h/2) rectangle ++(.26,\h);
+  \draw[draw=trainline,fill=trainfill,line width=.6pt,rounded corners=.6pt] (5.86-\i*.7,-\h/2) rectangle ++(-.26,\h);
+  \node[sub] at (\i*.7+.13,-1.07) {\c}; \node[sub] at (5.73-\i*.7,-1.07) {\c};}
+\draw[draw=trainline,fill=trainfill,line width=.6pt,rounded corners=.6pt] (2.8,-.21) rectangle ++(.26,.42);
+\node[sub] at (2.93,-1.07) {384};
+\foreach \i/\y in {0/.72,1/.57,2/.42,3/.28}{\draw[skip] (\i*.7+.26,\y)--(5.6-\i*.7,\y);}
+\end{scope}
+\node[sub,anchor=east] at (4.4,-6.02) {Channels};
+\draw[flow] (cat)--(4.55,-4.95);
+\draw[flow] (img.west) -- ++(-.3,0) |- (cat.west);
+\draw[opt] (fralab.south) |- (2.2,-4.35) -| (cat.north);
+\node[sub] at (2.28,-4.56) {one version};
+\trained{(10.41,-4.09)}{trainline}
+% ---------------------------------------------------------------- (c) shared steps
+\draw[draw=ink!55,fill=white,line width=.65pt,rounded corners=1.6pt] (12.15,1.72) rectangle (14.35,-.5);
+\coordinate (sti) at (12.15,0);
+\begin{scope}[shift={(12.75,.5)}]
+\foreach \i in {0,1,2,3}{\foreach \j in {0,1,2,3}{\draw[trainline,line width=.35pt,fill=trainline,fill opacity=.10] (\i*.225,\j*.225) rectangle ++(.325,.325);}}
+\draw[trainline,line width=.9pt] (.225,.45) rectangle ++(.325,.325);
+\end{scope}
+\node[align=center] at (13.25,-.02) {Join 4\,\texttimes\,4\\overlapping tiles};
+\node[shared] (avg) at (13.25,-1.5) {Average 3 views\\[.4pt]{\figsmall\color{soft}original, 2 flips}};
+\node[shared] (cle) at (13.25,-2.95) {Threshold 0.5,\\clean-up};
+\node[pic] (ves) at (13.25,-4.95) {\includegraphics[width=1.7cm]{tile_vessels.png}};
+\node[sub,below=1.5pt of ves] {Vessel map};
+\draw[flow] (sum)--(sti); \draw[flow] (10.41,-4.95) -- (11.8,-4.95) |- ([yshift=-2.2mm]sti);
+\draw[flow] (13.25,-.5)--(avg); \draw[flow] (avg)--(cle); \draw[flow] (cle)--(ves);
+% ---------------------------------------------------------------- key
+\begin{scope}[shift={(-.85,-6.85)}]
+\trained{(.155,0)}{trainline}\node[anchor=base west,inner sep=0pt] at (.42,-.09) {Trained on FIVES};
+\trained{(3.255,0)}{loraline}\node[anchor=base west,inner sep=0pt] at (3.52,-.09) {Trained in the LoRA version only};
+\frozen{(8.155,0)}\node[anchor=base west,inner sep=0pt] at (8.42,-.09) {Frozen};
+\node[op,minimum size=3.1mm] (k) at (10.1,0) {};\draw[ink,line width=.55pt] ([xshift=-.8mm]k.center)--([xshift=.8mm]k.center) ([yshift=-.8mm]k.center)--([yshift=.8mm]k.center);
+\node[anchor=base west,inner sep=0pt] at (10.35,-.09) {Add};
+\node[op,minimum size=3.4mm,font=\figsmall] at (11.65,0) {C};\node[anchor=base west,inner sep=0pt] at (11.92,-.09) {Join channels};
+\end{scope}
+\pgfresetboundingbox\path[use as bounding box] (-1.2,2.6) rectangle (14.55,-7.08);
+\end{tikzpicture}

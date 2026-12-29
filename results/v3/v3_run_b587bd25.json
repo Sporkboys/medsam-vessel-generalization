@@ -1,0 +1,68 @@
+{
+  "config": {
+    "version": 2,
+    "seed": 0,
+    "model": "wanglab/medsam-vit-base",
+    "prep": 2,
+    "size": 768,
+    "tile": 256,
+    "tiles_per_side": 4,
+    "n_train": 400,
+    "train_steps": 3000,
+    "batch": 4,
+    "lr": 0.0002,
+    "hide_map": 0.5,
+    "hide_points": 0.5,
+    "n_pos": 16,
+    "n_neg": 8,
+    "micro_batch": 4,
+    "n_fit": 60,
+    "n_check": 20,
+    "target_precision": 0.8,
+    "max_gap": 40,
+    "max_repairs": 80,
+    "n_cuts": 10,
+    "targets": [
+      "DRIVE",
+      "STARE",
+      "CHASE"
+    ]
+  },
+  "piece": 75,
+  "border": 40,
+  "thresholds": {
+    "length": -5.0,
+    "evidence": 0.6612173441323916,
+    "look_again": 0.659818197197459,
+    "reprompt": 0.5401698118292084,
+    "combined": 0.41608882189156815
+  },
+  "models": [
+    {
+      "method": "length",
+      "model": "none",
+      "AP": 0.7722612330926745
+    },
+    {
+      "method": "evidence",
+      "model": "trees",
+      "AP": 0.8357693174345804
+    },
+    {
+      "method": "look_again",
+      "model": "linear",
+      "AP": 0.7561489206670939
+    },
+    {
+      "method": "reprompt",
+      "model": "linear",
+      "AP": 0.8077388921547448
+    },
+    {
+      "method": "combined",
+      "model": "linear",
+      "AP": 0.8519054518591869
+    }
+  ],
+  "smoke_test": false
+}

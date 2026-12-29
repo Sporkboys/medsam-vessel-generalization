@@ -1,0 +1,21 @@
+% made by scripts/make_tables.py
+\begin{tabular}{lrrrr}
+\toprule
+Method & Dice & clDice & Betti-0 & Betti-1 \\
+\midrule
+Frangi filter & 0.656 & 0.623 & 476.4 & 68.0 \\
+MedSAM, zero-shot, box from the label & 0.113 & 0.106 & 1261.7 & 1182.6 \\
+MedSAM, zero-shot, automatic prompts & 0.474 & 0.460 & 759.0 & 97.6 \\
+Trained decoder, one view & 0.759 & 0.769 & 271.2 & 20.3 \\
+Trained decoder, flip average & 0.763 & 0.778 & 229.2 & 18.0 \\
++ adaptation: entropy & 0.762 & 0.776 & 212.8 & 18.4 \\
++ adaptation: Dice consistency & 0.763 & 0.779 & 224.6 & 18.5 \\
++ adaptation: Dice + soft clDice & 0.761 & 0.778 & 214.8 & 19.1 \\
++ adaptation: Dice + soft clDice + homology & 0.762 & 0.778 & 216.3 & 18.9 \\
+\addlinespace
+Flip average, small pieces deleted & 0.765 & 0.783 & 46.2 & 18.0 \\
+Homology adaptation, small pieces deleted & 0.763 & 0.782 & 45.7 & 18.9 \\
+Flip average, no point prompts & 0.747 & 0.750 & 484.0 & 29.3 \\
+Flip average, empty mask prompt & 0.382 & 0.402 & 171.7 & 23.5 \\
+\bottomrule
+\end{tabular}

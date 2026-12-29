@@ -1,0 +1,204 @@
+{
+  "models": [
+    [
+      "frangi",
+      0
+    ],
+    [
+      "medsam_zero",
+      0
+    ],
+    [
+      "medsam_fair",
+      0
+    ],
+    [
+      "medsam_fair",
+      1
+    ],
+    [
+      "medsam_fair",
+      2
+    ],
+    [
+      "medsam_lora",
+      0
+    ],
+    [
+      "medsam_lora",
+      1
+    ],
+    [
+      "medsam_lora",
+      2
+    ],
+    [
+      "unet",
+      0
+    ],
+    [
+      "unet",
+      1
+    ],
+    [
+      "unet",
+      2
+    ],
+    [
+      "unet_image",
+      0
+    ],
+    [
+      "unet_image",
+      1
+    ],
+    [
+      "unet_image",
+      2
+    ]
+  ],
+  "main_metric": "cldice",
+  "main_method": "base",
+  "main_pairs": [
+    [
+      "unet",
+      "medsam_lora"
+    ],
+    [
+      "unet",
+      "medsam_fair"
+    ]
+  ],
+  "images": 45,
+  "opened": "2026-12-26 19:45 UTC",
+  "settings": {
+    "frangi_0": {
+      "K": 100,
+      "edge": 40
+    },
+    "medsam_zero_0": {
+      "K": 0,
+      "edge": 20
+    },
+    "medsam_fair_0": {
+      "K": 75,
+      "edge": 20,
+      "radius": 2,
+      "check_type": "trees",
+      "gaps": 1051,
+      "share_real": 0.6641294005708849,
+      "t_evidence": 0.3544602380641781,
+      "t_length": -15.0
+    },
+    "medsam_fair_1": {
+      "K": 75,
+      "edge": 30,
+      "radius": 1,
+      "check_type": "trees",
+      "gaps": 1056,
+      "share_real": 0.6439393939393939,
+      "t_evidence": 0.4012096045401945,
+      "t_length": -14.0
+    },
+    "medsam_fair_2": {
+      "K": 75,
+      "edge": 30,
+      "radius": 1,
+      "check_type": "trees",
+      "gaps": 1006,
+      "share_real": 0.6381709741550696,
+      "t_evidence": 0.5234015200904912,
+      "t_length": -11.0
+    },
+    "medsam_lora_0": {
+      "K": 100,
+      "edge": 15,
+      "radius": 1,
+      "check_type": "trees",
+      "gaps": 255,
+      "share_real": 0.49411764705882355,
+      "t_evidence": 0.725556163342214,
+      "t_length": -8.0
+    },
+    "medsam_lora_1": {
+      "K": 75,
+      "edge": 15,
+      "radius": 1,
+      "check_type": "trees",
+      "gaps": 309,
+      "share_real": 0.47896440129449835,
+      "t_evidence": 0.7242952295674913,
+      "t_length": -6.0
+    },
+    "medsam_lora_2": {
+      "K": 100,
+      "edge": 15,
+      "radius": 1,
+      "check_type": "trees",
+      "gaps": 262,
+      "share_real": 0.5419847328244275,
+      "t_evidence": 0.7428227767158951,
+      "t_length": -10.0
+    },
+    "unet_0": {
+      "K": 100,
+      "edge": 40,
+      "radius": 1,
+      "check_type": "trees",
+      "gaps": 228,
+      "share_real": 0.4780701754385965,
+      "t_evidence": 0.8172153522435991,
+      "t_length": -5.0
+    },
+    "unet_1": {
+      "K": 100,
+      "edge": 40,
+      "radius": 1,
+      "check_type": "trees",
+      "gaps": 242,
+      "share_real": 0.49173553719008267,
+      "t_evidence": 0.6893463552978939,
+      "t_length": -6.0
+    },
+    "unet_2": {
+      "K": 100,
+      "edge": 40,
+      "radius": 1,
+      "check_type": "trees",
+      "gaps": 256,
+      "share_real": 0.48046875,
+      "t_evidence": 0.7320912612977934,
+      "t_length": -6.0
+    },
+    "unet_image_0": {
+      "K": 100,
+      "edge": 15,
+      "radius": 1,
+      "check_type": "trees",
+      "gaps": 246,
+      "share_real": 0.524390243902439,
+      "t_evidence": 0.8058540014895418,
+      "t_length": -9.0
+    },
+    "unet_image_1": {
+      "K": 100,
+      "edge": 15,
+      "radius": 1,
+      "check_type": "trees",
+      "gaps": 237,
+      "share_real": 0.5021097046413502,
+      "t_evidence": 0.7234142443610154,
+      "t_length": -7.0
+    },
+    "unet_image_2": {
+      "K": 75,
+      "edge": 15,
+      "radius": 1,
+      "check_type": "trees",
+      "gaps": 330,
+      "share_real": 0.49393939393939396,
+      "t_evidence": 0.5894071541453912,
+      "t_length": -7.0
+    }
+  }
+}

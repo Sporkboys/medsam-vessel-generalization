@@ -1,0 +1,46 @@
+{
+  "config": {
+    "seed": 0,
+    "model": "wanglab/medsam-vit-base",
+    "prep": 2,
+    "size": 768,
+    "tile": 256,
+    "tiles_per_side": 4,
+    "n_train": 200,
+    "n_val": 6,
+    "train_steps": 1500,
+    "batch": 4,
+    "lr": 0.0001,
+    "n_pos": 16,
+    "n_neg": 8,
+    "tta_steps": 5,
+    "tta_lrs": [
+      0.0001,
+      0.0005,
+      0.002
+    ],
+    "micro_batch": 4,
+    "w_dice": 0.5,
+    "w_cldice": 1.0,
+    "w_ph": 0.1,
+    "ph_tau": 0.4,
+    "targets": [
+      "DRIVE",
+      "STARE",
+      "CHASE"
+    ],
+    "max_target_images": null
+  },
+  "chosen_lrs": {
+    "tta_entropy": 0.0001,
+    "tta_dice": 0.0005,
+    "tta_topo_noph": 0.0005,
+    "tta_topo": 0.0005
+  },
+  "smoke_test": false,
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.1",
+  "gudhi": "3.13.0",
+  "device": "cuda"
+}

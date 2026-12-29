@@ -1,0 +1,104 @@
+{
+  "config": {
+    "version": 2,
+    "seed": 0,
+    "model": "wanglab/medsam-vit-base",
+    "prep": 2,
+    "size": 768,
+    "tile": 256,
+    "tiles_per_side": 4,
+    "n_train": 400,
+    "train_steps": 3000,
+    "batch": 4,
+    "lr": 0.0002,
+    "hide_map": 0.5,
+    "hide_points": 0.5,
+    "n_pos": 16,
+    "n_neg": 8,
+    "micro_batch": 4,
+    "n_fit": 60,
+    "n_check": 20,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "unet_width": 24,
+    "unet_steps": 4000,
+    "unet_batch": 8,
+    "unet_lr": 0.0005,
+    "n_review": 100,
+    "target_precision": 0.8,
+    "max_gap": 40,
+    "max_repairs": 80,
+    "n_cuts": 10,
+    "targets": [
+      "DRIVE",
+      "STARE",
+      "CHASE"
+    ]
+  },
+  "choices": {
+    "medsam_0": {
+      "K": 75,
+      "edge": 40,
+      "radius": 2,
+      "check_type": "trees",
+      "gaps": 1143,
+      "share_real": 0.5879265091863517,
+      "t_evidence": 0.647536422993035,
+      "t_length": -5.0
+    },
+    "medsam_1": {
+      "K": 100,
+      "edge": 40,
+      "radius": 2,
+      "check_type": "trees",
+      "gaps": 924,
+      "share_real": 0.604978354978355,
+      "t_evidence": 0.6365485707066809,
+      "t_length": -9.0
+    },
+    "medsam_2": {
+      "K": 100,
+      "edge": 40,
+      "radius": 2,
+      "check_type": "trees",
+      "gaps": 871,
+      "share_real": 0.6257175660160735,
+      "t_evidence": 0.5288878145670778,
+      "t_length": -8.0
+    },
+    "unet_0": {
+      "K": 100,
+      "edge": 40,
+      "radius": 1,
+      "check_type": "trees",
+      "gaps": 228,
+      "share_real": 0.4780701754385965,
+      "t_evidence": 0.8172153522435991,
+      "t_length": -5.0
+    },
+    "unet_1": {
+      "K": 100,
+      "edge": 40,
+      "radius": 1,
+      "check_type": "trees",
+      "gaps": 242,
+      "share_real": 0.49173553719008267,
+      "t_evidence": 0.6893463552978939,
+      "t_length": -6.0
+    },
+    "unet_2": {
+      "K": 100,
+      "edge": 40,
+      "radius": 1,
+      "check_type": "trees",
+      "gaps": 256,
+      "share_real": 0.48046875,
+      "t_evidence": 0.7320912612977934,
+      "t_length": -6.0
+    }
+  },
+  "smoke_test": false
+}

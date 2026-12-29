@@ -1,0 +1,5 @@
+question,comparison,diff,low,high,answer
+Does MedSAM's answer add to the simple evidence?,combined - evidence,-0.002050710470498318,-0.023464518703040723,0.019728675577175277,NOT SHOWN
+Does marking the gap help MedSAM?,reprompt - look_again,0.006659697708827017,-0.028581007708303782,0.03888586415903045,NOT SHOWN
+Is it better than 'short gaps first'?,combined - length,0.023407477420187228,-0.008400125521265702,0.058662869055042206,NOT SHOWN
+Do shape and vesselness help beyond length?,evidence - length,0.025458187890685546,0.006054435105717824,0.04995609330225322,YES

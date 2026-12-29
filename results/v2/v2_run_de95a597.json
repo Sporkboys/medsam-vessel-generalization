@@ -1,0 +1,39 @@
+{
+  "config": {
+    "version": 2,
+    "seed": 0,
+    "model": "wanglab/medsam-vit-base",
+    "prep": 2,
+    "size": 768,
+    "tile": 256,
+    "tiles_per_side": 4,
+    "n_train": 400,
+    "train_steps": 3000,
+    "batch": 4,
+    "lr": 0.0002,
+    "hide_map": 0.5,
+    "hide_points": 0.5,
+    "n_pos": 16,
+    "n_neg": 8,
+    "micro_batch": 4,
+    "n_fit": 20,
+    "n_check": 10,
+    "max_gap": 40,
+    "max_repairs": 80,
+    "n_cuts": 10,
+    "targets": [
+      "DRIVE",
+      "STARE",
+      "CHASE"
+    ]
+  },
+  "K": {
+    "with_points": 50,
+    "no_points": 50
+  },
+  "closing_radius": 2,
+  "smoke_test": false,
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.1",
+  "gudhi": "3.13.0"
+}
