@@ -117,7 +117,7 @@ The trained weights are not included.
 
 ## AI use
 
-Claude (Anthropic) wrote the code and the first draft of this README. The author is responsible for checking them.
+Claude (Anthropic) helped write the code and draft this README. The author is responsible for the core idea, experiments, and adapting the code.
 
 ## Citation and licence
 
