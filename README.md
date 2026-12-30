@@ -1,6 +1,6 @@
 # Frozen or adapted? MedSAM and a small U-Net for retinal vessels
 
-Code and results for a preprint in preparation. We train on one retinal dataset (FIVES) and test on four others, without adapting to them.
+Code and results for the preprint [arXiv:2612.46131](https://arxiv.org/abs/2612.46131). We train on one retinal dataset (FIVES) and test on four others, without adapting to them.
 
 **Question.** Does the medical foundation model MedSAM segment retinal vessels better than a small U-Net on images from new cameras?
 
@@ -119,10 +119,24 @@ The trained weights are not included.
 
 ## AI use
 
-Claude (Anthropic) helped write the code and draft this README. The author is responsible for the core idea, experiments, and adapting the code.
+Claude (Anthropic) was used to help plan the experiments, write the code, interpret the results and draft the text. The author ran the experiments and takes full responsibility for the content.
 
 ## Citation and licence
 
-The citation will be added when the preprint is online. The code is released under the MIT License (see `LICENSE`). The HRF example images keep their own licence.
+If you use this work, please cite:
+
+```bibtex
+@misc{piboonthummasak2026frozenadaptedmedsamsmall,
+      title={Frozen or Adapted? MedSAM and a Small U-Net for Retinal Vessel Segmentation on Unseen Datasets},
+      author={Thanadon Piboonthummasak},
+      year={2026},
+      eprint={2612.46131},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.46131},
+}
+```
+
+The code is released under the MIT License (see `LICENSE`). The HRF example images keep their own licence.
 
 This work uses [MedSAM](https://huggingface.co/wanglab/medsam-vit-base). Please also cite MedSAM, clDice and every dataset that you use. The example images in `results/figures/` (`00_hrf_check.png` and `F4_typical_HRF.png`) and in `paper/figures/` (`fig3_typical_hrf.png` and `tile_*.png`) come from the HRF dataset (Budai et al., 2013, https://doi.org/10.1155/2013/154860).
